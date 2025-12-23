@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How well do you know BitRobot?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(26, 31, 58, 0.8);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            margin: 30px 0;
+        }
+
+        .question-number {
+            color: #00d4ff;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+        }
+
+        .option:hover:not(.disabled) {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: #00d4ff;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: rgba(0, 212, 255, 0.2);
+            border-color: #00d4ff;
+        }
+
+        .option.correct {
+            background: rgba(0, 255, 0, 0.2);
+            border-color: #00ff00;
+        }
+
+        .option.incorrect {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: #ff0000;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+        }
+
+        .btn {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            border: none;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.3em;
+            margin-top: 20px;
+            color: #00d4ff;
+        }
+
+        .result-screen {
+            text-align: center;
+        }
+
+        .result-screen img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            margin: 30px 0;
+        }
+
+        .result-title {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .result-score {
+            font-size: 1.8em;
+            color: #00d4ff;
+            margin: 20px 0;
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen p {
+            font-size: 1.2em;
+            line-height: 1.8;
+            margin: 20px 0;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .question-text {
+                font-size: 1.2em;
+            }
+
+            .option {
+                padding: 15px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="app"></div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What is BitRobot Network?",
+                options: [
+                    "A platform for trading cryptocurrency with robots",
+                    "An open network to accelerate developments in embodied AI and robotics",
+                    "A food delivery service using drones"
+                ],
+                correct: 1
+            },
+            {
+                question: "On which blockchain platform is BitRobot built?",
+                options: ["Ethereum", "Solana", "Bitcoin"],
+                correct: 1
+            },
+            {
+                question: "What main problem does BitRobot solve in robotics?",
+                options: [
+                    "Lack of energy for robots",
+                    "Lack of data and resources for embodied AI",
+                    "Problems with robot design"
+                ],
+                correct: 1
+            },
+            {
+                question: "What does the term \"Embodied AI\" mean?",
+                options: [
+                    "Cloud-based AI",
+                    "AI that has a physical body (robot) to interact with the world",
+                    "AI for writing texts"
+                ],
+                correct: 1
+            },
+            {
+                question: "How does BitRobot plan to compete with giants like Tesla?",
+                options: [
+                    "Through decentralized data collection around the world",
+                    "Through more powerful supercomputers",
+                    "Through government subsidies"
+                ],
+                correct: 0
+            },
+            {
+                question: "Which DePIN-focused fund also participated in the round?",
+                options: ["Big Brain Holdings", "A16z", "Sequoia"],
+                correct: 0
+            },
+            {
+                question: "What is the role of BitRobot Foundation?",
+                options: [
+                    "Sells robots at retail",
+                    "Manages grants and grows the ecosystem",
+                    "Handles product delivery"
+                ],
+                correct: 1
+            },
+            {
+                question: "What are subnets in BitRobot?",
+                options: [
+                    "Subnets for data storage",
+                    "Clusters of resources to coordinate tasks such as data collection",
+                    "Virtual currencies inside the network"
+                ],
+                correct: 1
+            },
+            {
+                question: "What role do Subnet Validators play in the network?",
+                options: [
+                    "Buy hardware",
+                    "Verify task completion",
+                    "Write AI code"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which memecoin was mentioned by the founder as a tool for community engagement?",
+                options: ["DOGE", "SAM", "PEPE"],
+                correct: 1
+            },
+            {
+                question: "What education does cofounder Michael Cho have?",
+                options: [
+                    "Master of Electrical Engineering (UC Berkeley)",
+                    "Economist (Harvard)",
+                    "Lawyer (Stanford)"
+                ],
+                correct: 0
+            },
+            {
+                question: "Which $5M fund did BitRobot launch for competitions?",
+                options: [
+                    "Fund for investing in startups",
+                    "Grand Challenges Fund for AI vs. human tasks",
+                    "Fund for buying robots"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which Filecoin creator is a coauthor of BitRobot?",
+                options: ["Juan Benet", "Sam Altman", "Elon Musk"],
+                correct: 0
+            },
+            {
+                question: "In which city/country is FrodoBots Lab based?",
+                options: ["USA, San Francisco", "Singapore", "UAE, Dubai"],
+                correct: 1
+            },
+            {
+                question: "Which product is related to BitRobot through FrodoBots?",
+                options: [
+                    "Smartphones for robots",
+                    "EarthRovers — remotely controlled robots",
+                    "Game software"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is a Subnet Owner in the project architecture?",
+                options: [
+                    "Regular user",
+                    "One who manages a specific subnet and its tasks",
+                    "Project investor"
+                ],
+                correct: 1
+            },
+            {
+                question: "In how many cities worldwide have FrodoBots robots already been deployed?",
+                options: ["More than 10", "Only in one", "In 5"],
+                correct: 0
+            },
+            {
+                question: "Which subnet (Subnet 1) was given as the first example?",
+                options: [
+                    "Humanoid assistants",
+                    "Collecting navigation data via sidewalk robots",
+                    "Warehouse logistics"
+                ],
+                correct: 1
+            },
+            {
+                question: "On how many continents are the project’s robots present?",
+                options: [
+                    "Only in Asia",
+                    "On all six inhabited continents",
+                    "In Europe and America"
+                ],
+                correct: 1
+            },
+            {
+                question: "What problem does blockchain help solve in robotics according to the team?",
+                options: [
+                    "Electricity cost",
+                    "Resource coordination and data scarcity",
+                    "Internet speed"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is meant by \"real-world driving dataset\" in BitRobot?",
+                options: [
+                    "Data from video games",
+                    "Data from real robot sensors on streets",
+                    "Theoretical calculations"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is ET Fugi?",
+                options: [
+                    "A game for aliens with real robots and data collection",
+                    "A subnet for furniture assembly",
+                    "An eye-tracking device"
+                ],
+                correct: 0
+            },
+            {
+                question: "What value does the BitRobot product bring to users?",
+                options: [
+                    "Free home robots",
+                    "Democratizing access to robotics resources and generating data for AI",
+                    "Automated stock trading"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is TeleArms?",
+                options: [
+                    "An app for recording video",
+                    "A beta for remote control of robotic arms",
+                    "An investment fund"
+                ],
+                correct: 1
+            },
+            {
+                question: "How many followers does the BitRobot account have on X (Twitter)?",
+                options: ["About 50 thousand", "More than 100 thousand", "Less than 10 thousand"],
+                correct: 1
+            },
+            {
+                question: "What is Verifiable Robotic Work (VRW)?",
+                options: [
+                    "A metric for measuring tasks in embodied AI",
+                    "A type of robot",
+                    "A game on the network"
+                ],
+                correct: 0
+            },
+            {
+                question: "What is an Embodied Node Token (ENT)?",
+                options: [
+                    "A token for paying for services",
+                    "An NFT as a digital twin of a physical robot",
+                    "A currency for games"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which well-known AI network is BitRobot often compared to because of its subnet architecture?",
+                options: ["Akash", "Bittensor", "Render"],
+                correct: 1
+            },
+            {
+                question: "How many hours of real-world driving data has the project already made open?",
+                options: ["500 hours", "1,000 hours", "2,000 hours"],
+                correct: 2
+            },
+            {
+                question: "Which concept is used to verify task completion by robots?",
+                options: [
+                    "Proof of Stake",
+                    "Verifiable Robotic Work (VRW)",
+                    "Proof of History"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which subnet example focuses on assembling IKEA furniture?",
+                options: [
+                    "SN/01 ET Fugi",
+                    "SN/04 Robotic IKEA Assembly",
+                    "SN/05 SeeSaw"
+                ],
+                correct: 1
+            },
+            {
+                question: "Who is the BitRobot cofounder that spoke at CoRL 2025?",
+                options: ["Juan Benet", "Michael Cho", "Raj Gokal"],
+                correct: 1
+            },
+            {
+                question: "What is \"cross-embodiment\" in the context of BitRobot?",
+                options: [
+                    "Transferring robots between owners",
+                    "Training models on data from different robot types",
+                    "Replacing robot spare parts"
+                ],
+                correct: 1
+            },
+            {
+                question: "How much did BitRobot raise in the seed round?",
+                options: [
+                    "$2 million",
+                    "$6 million (some sources mention $8M)",
+                    "$10 million"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is the total amount of investment the project has raised to date?",
+                options: ["$2M", "$5M", "$8M"],
+                correct: 2
+            },
+            {
+                question: "Which Solana cofounder acted as an angel investor in BitRobot?",
+                options: ["Anatoly Yakovenko", "Vitalik Buterin", "Gavin Wood"],
+                correct: 0
+            },
+            {
+                question: "What hardware is used in SN/06 TeleArms?",
+                options: [
+                    "XLeRobot",
+                    "LeKiwi — a 3-wheel mobile manipulator",
+                    "EarthRover Mini"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is SeeSaw?",
+                options: [
+                    "A game for robots",
+                    "An app for recording real-world tasks for robot training",
+                    "A navigation device"
+                ],
+                correct: 1
+            },
+            {
+                question: "What is the prize in the Earth Rover Grand Challenge?",
+                options: ["Up to $500K", "Up to $1M", "Up to $2M"],
+                correct: 1
+            },
+            {
+                question: "Who led BitRobot’s seed round?",
+                options: ["Solana Ventures", "Protocol VC", "Fabric Ventures"],
+                correct: 1
+            },
+            {
+                question: "In which year was the main BitRobot network launch planned according to 2025 announcements?",
+                options: ["2024", "2025", "2026"],
+                correct: 1
+            },
+            {
+                question: "What is RoboCap?",
+                options: [
+                    "A cap for collecting vision and motion data",
+                    "A robot for origami assembly",
+                    "A game on Solana"
+                ],
+                correct: 0
+            },
+            {
+                question: "How does BitRobot operate?",
+                options: [
+                    "Only through the foundation",
+                    "Through the Senate, Gandalf AI, and delegated voting",
+                    "Through a centralized council"
+                ],
+                correct: 1
+            },
+            {
+                question: "What role is assigned to the Senate in the documentation?",
+                options: [
+                    "Chat moderation",
+                    "Administrative support and network management",
+                    "Token sales"
+                ],
+                correct: 1
+            },
+            {
+                question: "What future plans include integrating cryptographic proofs?",
+                options: [
+                    "To improve VRW verification",
+                    "For new games",
+                    "For selling robots"
+                ],
+                correct: 0
+            },
+            {
+                question: "Who are the BitRobot whitepaper coauthors?",
+                options: [
+                    "Michael Cho, Jonathan Victor, Juan Benet",
+                    "Raj Gokal, Anatoly Yakovenko",
+                    "Chris Paxton, Jiafei Duan"
+                ],
+                correct: 0
+            },
+            {
+                question: "How do subnets generate revenue?",
+                options: [
+                    "Only through token emissions",
+                    "Through fees for registration, resource rental, and licensing",
+                    "Through NFT sales"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which Grand Challenge includes origami?",
+                options: [
+                    "GC/01 Earth Rover",
+                    "GC/02 Robotic Origami",
+                    "GC/03 Robotic IKEA"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which developer is associated with XLeRobot in SN/07?",
+                options: ["Michael Cho", "Vector Wang", "Sigrobotics"],
+                correct: 1
+            },
+            {
+                question: "What are Qualified Miles in ET Fugi?",
+                options: [
+                    "Points for robot driving and data collection",
+                    "Distance for navigation",
+                    "A type of investment"
+                ],
+                correct: 0
+            },
+            {
+                question: "What are the economic mechanisms in BitRobot?",
+                options: [
+                    "Only rewards for contributions",
+                    "Emissions, fees, collateral, and penalties",
+                    "Only licensing"
+                ],
+                correct: 1
+            },
+            {
+                question: "Which organizations co-organize GC/01 Earth Rover?",
+                options: [
+                    "Google DeepMind, NUS, NYU, GMU, Princeton, FrodoBots",
+                    "Solana Ventures, Protocol Labs",
+                    "Virtuals, Sigrobotics"
+                ],
+                correct: 0
+            },
+            {
+                question: "How will governance evolve in the future?",
+                options: [
+                    "Full centralization",
+                    "Shifting responsibility to participants and Gandalf AI",
+                    "No changes"
+                ],
+                correct: 1
+            }
+        ];
+
+        class QuizApp {
+            constructor() {
+                this.allQuestions = [...questions];
+                this.gameQuestions = [];
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.selectedAnswer = null;
+                this.answered = false;
+                this.gameState = 'start'; // start, playing, finished
+                this.init();
+            }
+
+            init() {
+                this.render();
+            }
+
+            shuffleArray(array) {
+                const newArray = [...array];
+                for (let i = newArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+                }
+                return newArray;
+            }
+
+            startGame() {
+                // Shuffle all questions and take the first 10 unique ones
+                const shuffled = this.shuffleArray(this.allQuestions);
+                this.gameQuestions = shuffled.slice(0, 10).map(q => {
+                    const shuffledOptions = this.shuffleArray([...q.options]);
+                    // Find new index of the correct answer after shuffling
+                    const correctAnswer = q.options[q.correct];
+                    const newCorrectIndex = shuffledOptions.indexOf(correctAnswer);
+                    
+                    return {
+                        question: q.question,
+                        options: shuffledOptions,
+                        correct: newCorrectIndex
+                    };
+                });
+                
+                this.currentQuestionIndex = 0;
+                this.score = 0;
+                this.selectedAnswer = null;
+                this.answered = false;
+                this.gameState = 'playing';
+                this.render();
+            }
+
+            selectAnswer(index) {
+                if (this.answered) return;
+                this.selectedAnswer = index;
+                this.answered = true;
+
+                const currentQuestion = this.gameQuestions[this.currentQuestionIndex];
+                if (this.selectedAnswer === currentQuestion.correct) {
+                    this.score++;
+                }
+                
+                this.render();
+            }
+
+            nextQuestion() {
+                this.currentQuestionIndex++;
+                this.selectedAnswer = null;
+                this.answered = false;
+                
+                if (this.currentQuestionIndex >= this.gameQuestions.length) {
+                    this.gameState = 'finished';
+                }
+                
+                this.render();
+            }
+
+            restartGame() {
+                this.startGame();
+            }
+
+            render() {
+                const app = document.getElementById('app');
+                
+                if (this.gameState === 'start') {
+                    app.innerHTML = this.renderStartScreen();
+                } else if (this.gameState === 'playing') {
+                    app.innerHTML = this.renderQuestion();
+                } else {
+                    app.innerHTML = this.renderResults();
+                }
+                
+                this.attachEventListeners();
+            }
+
+            renderStartScreen() {
+                return `
+                    <div class="start-screen">
+                        <div class="header">
+                            <img src="https://i.ibb.co/gbG3cyNP/Bit-Robot-Network-De-PIN.png" alt="BitRobot Network">
+                            <h1>How well do you know BitRobot?</h1>
+                        </div>
+                        <p>Test your knowledge about BitRobot Network!</p>
+                        <button class="btn" onclick="quizApp.startGame()">Start quiz</button>
+                    </div>
+                `;
+            }
+
+            renderQuestion() {
+                const currentQuestion = this.gameQuestions[this.currentQuestionIndex];
+                const progress = ((this.currentQuestionIndex + 1) / this.gameQuestions.length) * 100;
+                
+                let optionsHTML = currentQuestion.options.map((option, index) => {
+                    let className = 'option';
+                    
+                    if (this.answered) {
+                        if (index === currentQuestion.correct) {
+                            className += ' correct';
+                        } else if (this.selectedAnswer === index) {
+                            className += ' incorrect';
+                        }
+                        className += ' disabled';
+                    }
+                    
+                    return `<div class="${className}" data-index="${index}">${option}</div>`;
+                }).join('');
+                
+                return `
+                    <div class="header">
+                        <h1>How well do you know BitRobot?</h1>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                    <div class="question-container">
+                        <div class="question-number">Question ${this.currentQuestionIndex + 1} of ${this.gameQuestions.length}</div>
+                        <div class="question-text">${currentQuestion.question}</div>
+                        <div class="options">
+                            ${optionsHTML}
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <button class="btn" onclick="quizApp.nextQuestion()" ${!this.answered ? 'disabled' : ''}>
+                            ${this.currentQuestionIndex < this.gameQuestions.length - 1 ? 'Next Question' : 'Finish'}
+                        </button>
+                    </div>
+                    <div class="score-display">Correct answers: ${this.score}</div>
+                `;
+            }
+
+            renderResults() {
+                const isPerfect = this.score === 10;
+
+                const resultImage = isPerfect
+                    ? 'https://i.ibb.co/G4DszRJP/You-won.png'
+                    : 'https://i.ibb.co/VWzqZ41V/Don-t-give-up.png';
+
+                const resultTitle = isPerfect
+                    ? 'Congratulations!<br>Now you know BitRobot!'
+                    : "Don't be upset,<br>try again";
+                
+                return `
+                    <div class="result-screen">
+                        <div class="header">
+                            <h1>Quiz completed!</h1>
+                        </div>
+                        <img src="${resultImage}" alt="Result">
+                        <div class="result-title">${resultTitle}</div>
+                        <div class="result-score">You answered correctly to ${this.score} out of 10 questions</div>
+                        <button class="btn" onclick="quizApp.restartGame()">Try again</button>
+                    </div>
+                `;
+            }
+
+            attachEventListeners() {
+                if (this.gameState === 'playing' && !this.answered) {
+                    const options = document.querySelectorAll('.option:not(.disabled)');
+                    options.forEach(option => {
+                        option.addEventListener('click', (e) => {
+                            const index = parseInt(e.target.dataset.index);
+                            this.selectAnswer(index);
+                        });
+                    });
+                }
+            }
+        }
+
+        const quizApp = new QuizApp();
+    </script>
+</body>
+</html>
